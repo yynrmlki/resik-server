@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="id" data-theme="terang"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RESIK · Smart Bin</title>
+<link rel="icon" type="image/png" href="resik-logo-icon.png"><meta name="theme-color" content="#0B2D52">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--bg:linear-gradient(160deg,#E8F0FA,#F3F8F5 55%,#EAF5EC);--card:rgba(255,255,255,.86);--card2:#EEF4F8;--ink:#15301F;--muted:#6C8074;--line:#E1EAE4;--acc:#1E8A3C;--acc2:#35B057;--soft:#DCF0DF;--hero:linear-gradient(165deg,#C9E3F7,#D6EFD9);--sh:0 10px 30px rgba(40,90,70,.09);--org:#2FA84F;--ano:#2F7BE0;--bar:#E1EBE4}
+[data-theme=gelap]{--bg:#161B19;--card:#202826;--card2:#2A3330;--ink:#EAF2EE;--muted:#93A59B;--line:#303B37;--acc:#2FB65A;--acc2:#3ECF6B;--soft:#25402F;--hero:linear-gradient(165deg,#1F2B27,#233A2D);--sh:none;--bar:#36443F}
+[data-theme=hijau]{--bg:linear-gradient(160deg,#DCEED5,#EAF5E4);--card:rgba(255,255,255,.72);--card2:#E4F1DC;--acc:#2E7D32;--acc2:#4CAF50;--soft:#D1E9C8;--hero:linear-gradient(165deg,#B7DCAD,#DAF0D0);--bar:#D4E7CB}
+[data-theme=ungu]{--bg:linear-gradient(160deg,#E7E0FA,#F4F0FC);--card:rgba(255,255,255,.74);--card2:#EDE8FB;--ink:#2A2046;--muted:#7A6F9B;--line:#E1D9F4;--acc:#6A4BD1;--acc2:#8566E8;--soft:#DFD5FA;--hero:linear-gradient(165deg,#D8CBF7,#C9D7F8);--bar:#DED6F4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--ink);font:14px/1.45 'Plus Jakarta Sans',system-ui,sans-serif}
+.deco{position:fixed;color:var(--acc2);opacity:.15;pointer-events:none}.d1{left:-50px;bottom:-40px;font-size:230px;transform:rotate(25deg)}.d2{right:-60px;bottom:30px;font-size:270px;transform:rotate(-30deg)}
+.app{position:relative;display:grid;grid-template-columns:196px minmax(0,1fr);gap:18px;max-width:1280px;margin:0 auto;padding:16px}
+.side{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:20px 14px;backdrop-filter:blur(14px)}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px 22px}.brand .lg{font-size:30px;color:var(--acc2)}
+.brand b{display:block;font-size:20px;font-weight:800;line-height:1.1}.brand small{color:var(--muted);font-size:11px;font-weight:600}
+.side nav{display:grid;gap:6px}.help{margin-top:auto}
+.nv{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left}
+.nv.on{background:var(--soft);color:var(--acc)}
+.tb{display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:6px 4px 14px;font-size:12.5px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc2);display:inline-block}.conn.off .dot{background:#C4CCC8}
+#sun{color:#F5A524}
+.ib{width:38px;height:38px;border:0;border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--sh)}
+.mob,.mbrand,.bnav{display:none}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:18px;backdrop-filter:blur(12px)}
+.pg{display:none}.pg.on{display:block}
+#pg-dash.on{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);grid-template-areas:"hero comp" "otm otm" "prep prep";gap:16px}
+.hero{grid-area:hero;position:relative;overflow:hidden;aspect-ratio:16/10;padding:0;background:var(--hero);transition:box-shadow .2s}
+.hero.organik{box-shadow:0 0 0 4px #4FD3A9}.hero.anorganik{box-shadow:0 0 0 4px #66B3F5}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#0f2234}.hero.live video{display:block}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px}.hero.live .empty,.hero.live .art{display:none}
+.empty>*{position:relative;z-index:1}
+.ctile{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.75);display:grid;place-items:center;font-size:24px;color:var(--acc)}
+.empty b{font-size:clamp(17px,2.2vw,24px)}.empty p{margin:0 0 6px;color:var(--muted);font-size:12.5px}
+.art{position:absolute;inset:0;pointer-events:none}
+.cl{position:absolute;top:9%;right:9%;font-size:34px;color:#fff;opacity:.85}
+.lf{position:absolute;color:var(--acc2);opacity:.65}.l1{right:2%;bottom:6%;font-size:46px;transform:rotate(-20deg)}.l2{right:19%;bottom:2%;font-size:30px;transform:rotate(30deg)}
+.binw{position:absolute;right:6%;bottom:0;width:14%;min-width:66px}.binw svg{display:block;width:100%}
+.binw i{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);color:#fff;font-size:clamp(14px,2vw,24px)}
+.frame,.livetag,.hero select{display:none;position:absolute}.hero.live .frame{display:block}.hero.live .livetag{display:flex}.hero.live select.multi{display:block}
+.frame{top:9%;bottom:9%;left:50%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
+.frame i{position:absolute;width:26px;height:26px;border:3px solid rgba(255,255,255,.92);transition:border-color .2s}
+.frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 10px}.frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.hero.organik .frame i{border-color:#4FD3A9}.hero.anorganik .frame i{border-color:#66B3F5}
+.livetag{top:12px;left:12px;gap:6px;align-items:center;padding:5px 10px;border-radius:99px;background:rgba(21,48,31,.7);color:#fff;font-size:11px;font-weight:700}
+.livetag i{width:8px;height:8px;border-radius:50%;background:#ff5a67;animation:pl 1.4s infinite}@keyframes pl{50%{opacity:.3}}
+.hero select{top:10px;right:10px;width:auto;max-width:180px;padding:6px 10px;font-size:11.5px}
+.m{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.mh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}.mh i{font-size:20px}.org .mh i{color:var(--org)}.ano .mh i{color:var(--ano)}
+.cnt{margin-left:auto;color:var(--muted);font-size:11px;font-weight:700}
+.pc{font-size:clamp(28px,3vw,38px);font-weight:800;line-height:1}
+.mt{height:7px;border-radius:9px;background:var(--bar);overflow:hidden}.mt i{display:block;width:0;height:100%;border-radius:9px;transition:width .15s}
+.org .mt i{background:linear-gradient(90deg,#8BD59B,var(--org))}.ano .mt i{background:linear-gradient(90deg,#8FBCF5,var(--ano))}
+.ds{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:600}.st{display:inline-flex;gap:6px;align-items:center;color:var(--ink)}.st.open .dot{background:#F5A524}
+.rowb{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:800;font-size:15.5px}
+.vd{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:var(--card2);transition:background .25s}
+.vi{width:44px;height:44px;border-radius:13px;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-size:19px;flex:none}
+.vd b{display:block;font-size:16px}.vd small{color:var(--muted);font-size:12.5px}
+.vd.organik{background:linear-gradient(135deg,#4FCB74,#1E8A3C);color:#fff}.vd.anorganik{background:linear-gradient(135deg,#5AA8F7,#2F6FD6);color:#fff}
+.vd.organik small,.vd.anorganik small{color:rgba(255,255,255,.92)}.vd.organik .vi,.vd.anorganik .vi{background:rgba(255,255,255,.22);color:#fff}
+#bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:#fff;transition:width .12s}
+.prep{grid-area:prep}.prep h3,.card h3{margin:0 0 6px;font-size:16px}
+.step{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.prep h3+.step{border:0}
+.ck{font-size:22px;color:#B7C4BC}.step.done .ck{color:var(--acc2)}
+.sb{flex:1;min-width:0}.sb b{display:block;font-size:14px}.sb small{color:var(--muted);font-size:12px}.step.done small{color:var(--acc)}.sb small.err{color:#D2444F}
+.btn{border:0;border-radius:14px;padding:11px 16px;font:inherit;font-size:12.5px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;background:var(--card2);color:var(--ink);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}.btn.p{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;box-shadow:0 8px 18px rgba(30,138,60,.22)}
+.btn.sm{padding:9px 12px;font-size:12px;white-space:nowrap}.btn:disabled{opacity:.6;cursor:default;transform:none}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.sw{position:relative;display:inline-flex;cursor:pointer}.sw input{position:absolute;opacity:0}
+.sw span{width:46px;height:26px;border-radius:99px;background:#C5D0CA;position:relative;transition:.2s}
+.sw span::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--acc2)}.sw input:checked+span::after{left:23px}.sw input:focus-visible+span{outline:2px solid var(--acc2);outline-offset:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.lb{display:block;margin:12px 0 6px;font-size:12px;font-weight:700}
+input[type=text],select{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;font:inherit;font-size:13px;color:var(--ink);background:var(--card2)}
+input[type=range]{width:100%;accent-color:var(--acc2)}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--card2);gap:4px}
+.seg button{border:0;border-radius:11px;padding:9px;font:inherit;font-size:12px;font-weight:700;background:none;color:var(--muted);cursor:pointer}.seg button.on{background:var(--card);color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.note{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+#log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:12.5px}
+#log li{padding:10px 12px;border-radius:14px;background:var(--card2);display:flex;gap:8px}#log li.ok{background:var(--soft);color:var(--acc)}#log li.bad{background:#FDECEE;color:#b3303f}
+#log time{margin-left:auto;font-size:11px;opacity:.7;white-space:nowrap}
+.big{font-size:34px;font-weight:800}.sr{display:grid;grid-template-columns:120px 1fr 28px;gap:10px;align-items:center;margin:10px 0;font-size:12.5px;font-weight:600}
+.sr .mt i{background:var(--acc2)}.help-l{margin:8px 0 0;padding-left:20px;line-height:1.8}
+.themes{position:fixed;top:64px;right:20px;z-index:20;width:290px;padding:16px;border-radius:22px;background:var(--card);backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(20,40,30,.22)}
+.thh{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:12px}.thh button{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.thg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.th{border:2px solid transparent;border-radius:16px;background:none;padding:6px;cursor:pointer;font:inherit;color:var(--ink);font-size:12px;font-weight:600}.th.on{border-color:var(--acc2);color:var(--acc)}
+.th .pv{height:60px;border-radius:12px;display:grid;place-items:center;font-size:24px;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:#15301F;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:12.5px;max-width:90vw}.toast.bad{background:#C93B4B}
+.hidden{display:none!important}
+@media(max-width:860px){
+ .app{grid-template-columns:1fr;padding:12px 12px 92px}.side,.tb .date{display:none}
+ .mob{display:grid}.mbrand{display:flex;align-items:center;gap:8px;margin-right:auto}.mbrand .lg{font-size:26px;color:var(--acc2)}.mbrand b{display:block;line-height:1.1;font-size:18px}.mbrand small{color:var(--muted);font-size:10.5px}
+ .tb{gap:10px}.conn{font-size:0}.conn .dot{font-size:14px}
+ #pg-dash.on{grid-template-columns:1fr;grid-template-areas:"hero" "comp" "otm" "prep";gap:12px}
+ .hero{aspect-ratio:4/3}.themes{top:60px;right:12px}
+ .bnav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:10;background:var(--card);backdrop-filter:blur(14px);border-radius:22px;box-shadow:var(--sh);padding:8px;justify-content:space-around}
+ .bnav button{border:0;background:none;color:var(--muted);font:inherit;font-size:10.5px;font-weight:700;display:grid;gap:3px;justify-items:center;cursor:pointer;padding:4px 10px;border-radius:14px}.bnav button i{font-size:18px}.bnav button.on{color:var(--acc)}
+ .sr{grid-template-columns:100px 1fr 24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.resik-brand-symbol{width:42px;height:42px;object-fit:contain;flex:0 0 42px;display:block}.mbrand .resik-brand-symbol{width:34px;height:34px;flex-basis:34px}.brand{gap:11px!important}.mbrand{gap:9px!important}
+@media(max-width:760px){.resik-brand-symbol{width:38px;height:38px;flex-basis:38px}}
+</style></head><body>
+<i class="fa-solid fa-leaf deco d1"></i><i class="fa-solid fa-leaf deco d2"></i>
+<div class="app">
+<aside class="side">
+  <div class="brand"><img class="resik-brand-symbol" src="resik-logo-icon.png" alt="Logo RESIK"><div><b>RESIK</b><small>Smart Bin</small></div></div>
+  <nav>
+    <button class="nv on" data-p="dash" onclick="go('dash')"><i class="fa-solid fa-table-cells-large"></i> Dashboard</button>
+    <button class="nv" data-p="riwayat" onclick="go('riwayat')"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</button>
+    <button class="nv" data-p="statistik" onclick="go('statistik')"><i class="fa-solid fa-chart-column"></i> Statistik</button>
+    <button class="nv" data-p="pengaturan" onclick="go('pengaturan')"><i class="fa-solid fa-gear"></i> Pengaturan</button>
+  </nav>
+  <button class="nv help" data-p="bantuan" onclick="go('bantuan')"><i class="fa-regular fa-circle-question"></i> Bantuan</button>
+</aside>
+<div>
+  <header class="tb">
+    <div class="mbrand"><img class="resik-brand-symbol" src="resik-logo-icon.png" alt="Logo RESIK"><div><b>RESIK</b><small>Smart Bin</small></div></div>
+    <span class="date"><i id="sun" class="fa-solid fa-sun"></i> <span id="dt"></span></span>
+    <span class="conn off" id="conn"><i class="dot"></i> <span id="ctxt">ESP32 belum terhubung</span></span>
+    <button class="ib" onclick="togTheme()" aria-label="Pilih tema"><i class="fa-solid fa-palette"></i></button>
+    <button class="ib mob" onclick="go('riwayat')" aria-label="Riwayat"><i class="fa-regular fa-bell"></i></button>
+  </header>
+  <main>
+  <section class="pg on" id="pg-dash">
+    <div class="card hero" id="cam" style="grid-area:hero">
+      <video id="v" playsinline muted></video>
+      <div class="frame"><i></i><i></i><i></i><i></i></div>
+      <span class="livetag"><i></i> LIVE</span>
+      <select id="camSel" aria-label="Pilih kamera" onchange="startCam(this.value)"></select>
+      <div class="art"><i class="fa-solid fa-cloud cl"></i><i class="fa-solid fa-leaf lf l1"></i><i class="fa-solid fa-leaf lf l2"></i>
+        <div class="binw"><svg viewBox="0 0 80 100"><rect x="6" y="4" width="68" height="16" rx="8" fill="#2E9E4F"/><path d="M13 22h54l-5 69a7 7 0 0 1-7 6H25a7 7 0 0 1-7-6z" fill="#8E9CF0"/></svg><i class="fa-solid fa-recycle"></i></div></div>
+      <div class="empty"><div class="ctile"><i class="fa-solid fa-camera"></i></div><b id="emptyT">Kamera belum aktif</b><p>Aktifkan kamera untuk memulai monitoring.</p>
+        <button class="btn p" onclick="startCam()"><i class="fa-solid fa-play"></i> Aktifkan Kamera</button></div>
+    </div>
+    <div class="card m" style="grid-area:comp">
+      <div class="rowb">Komposisi hasil pemindaian <span class="cnt" id="scan-total">0 sampah</span></div>
+      <div class="mh"><i class="fa-solid fa-leaf" style="color:var(--org)"></i> Organik <span class="cnt"><span id="c-organik">0</span>×</span></div>
+      <div class="pc" id="p-organik">0%</div><div class="mt"><i id="mb-organik"></i></div>
+      <div class="mh" style="margin-top:12px"><i class="fa-solid fa-recycle" style="color:var(--ano)"></i> Anorganik <span class="cnt"><span id="c-anorganik">0</span>×</span></div>
+      <div class="pc" id="p-anorganik">0%</div><div class="mt"><i id="mb-anorganik"></i></div>
+      <div class="ds" style="margin-top:12px">Persentase dihitung dari hasil scan yang berhasil dikenali.</div>
+    </div>
+    <div class="card" style="grid-area:otm"><div class="rowb">Buka pintu tong otomatis <label class="sw"><input type="checkbox" id="auto" checked onchange="S.auto=this.checked" aria-label="Buka pintu tong otomatis"><span></span></label></div>
+      <div class="vd" id="vd" aria-live="polite"><div class="vi"><i id="vic" class="fa-solid fa-camera"></i></div><div><b id="vt">Menunggu kamera</b><small id="vp">Aktifkan kamera untuk mulai</small></div><i id="bar"></i></div>
+      <div class="ds" style="margin-top:12px">Status pintu tong: <span class="st" id="d-tong"><i class="dot"></i><span>Tertutup</span></span></div></div>
+    <div class="card prep"><h3>Persiapan</h3>
+      <div class="step" id="s1"><i class="ck fa-regular fa-circle-check"></i><div class="sb"><b>Kamera</b><small id="s1t">Belum aktif</small></div><button class="btn p sm" id="camBtn" onclick="startCam()"><i class="fa-solid fa-play"></i> Aktifkan Kamera</button></div>
+      <div class="step" id="s2"><i class="ck fa-regular fa-circle-check"></i><div class="sb"><b>Model AI</b><small id="s2t">Memuat model…</small></div><button class="btn sm" onclick="loadModel()"><i class="fa-solid fa-rotate"></i> Muat ulang</button></div>
+      <div class="step" id="s3"><i class="ck fa-regular fa-circle-check"></i><div class="sb"><b>ESP32</b><small id="s3t">Belum terhubung</small></div><button class="btn p sm" onclick="connect()"><i class="fa-solid fa-link"></i> Hubungkan</button></div>
+    </div>
+  </section>
+  <section class="pg" id="pg-riwayat"><div class="card"><h3>Riwayat</h3><ul id="log"></ul></div></section>
+  <section class="pg" id="pg-statistik"><div class="cols">
+    <div class="card"><h3>Total sampah terklasifikasi</h3><div class="big"><span id="st-total">0</span></div><p class="note">Organik: <b id="st-o">0</b> · Anorganik: <b id="st-a">0</b></p></div>
+    <div class="card"><h3>Per jenis material</h3><div id="stl"></div></div></div></section>
+  <section class="pg" id="pg-pengaturan"><div class="cols">
+    <div class="card"><h3>Koneksi ESP32</h3><div class="seg"><button id="m-wifi" onclick="setMode('wifi')"><i class="fa-solid fa-wifi"></i> Wi-Fi</button><button id="m-serial" onclick="setMode('serial')"><i class="fa-solid fa-plug"></i> Kabel USB</button></div>
+      <div id="hostWrap"><label class="lb" for="host">Alamat IP ESP32</label><input type="text" id="host" placeholder="192.168.1.50" inputmode="url" autocapitalize="off" onchange="save()"></div>
+      <div class="row"><button class="btn p" onclick="connect()"><i class="fa-solid fa-link"></i> Hubungkan</button></div><p class="note" id="cs">Belum terhubung. Buka file ini langsung dari laptop. USB butuh Chrome atau Edge.</p></div>
+    <div class="card"><h3>Sensitivitas</h3>
+      <label class="lb" for="thr">Keyakinan minimal: <span id="thrV"></span>%</label><input id="thr" type="range" min="50" max="99" value="80" oninput="setOpts()">
+      <label class="lb" for="need">Deteksi stabil: <span id="needV"></span> frame berturut-turut</label><input id="need" type="range" min="2" max="15" value="6" oninput="setOpts()">
+      <p class="note">Naikkan jika pintu sering terbuka salah, turunkan jika terlalu lambat.</p></div>
+    <div class="card"><h3>Tes servo &amp; tema</h3><div class="row" style="margin-top:0"><button class="btn p" onclick="send('tong',1)"><i class="fa-solid fa-trash-can"></i> Tes buka pintu tong</button></div>
+      <div class="row"><button class="btn" onclick="togTheme()"><i class="fa-solid fa-palette"></i> Pilih tema</button><button class="btn" onclick="$('mf').click()"><i class="fa-solid fa-file"></i> Model .onnx</button></div><input type="file" id="mf" accept=".onnx" class="hidden" onchange="pickModel(this)"></div>
+  </div></section>
+  <section class="pg" id="pg-bantuan"><div class="card"><h3>Bantuan</h3>
+    <ol class="help-l"><li>Aktifkan kamera dan tunggu model AI siap.</li><li>Hubungkan ESP32 lewat Wi-Fi atau kabel USB.</li><li>Letakkan satu sampah di dalam bingkai kamera.</li><li>Semua sampah masuk ke satu tempat sampah; klasifikasi kamera hanya mencatat komposisi organik dan anorganik.</li><li>Pintu tong tunggal terbuka selama 5 detik setelah sampah terdeteksi.</li></ol>
+    <p class="note">Model: iany-waste-v1 oleh iAny (CC BY 4.0), berjalan di browser tanpa mengirim gambar ke server.</p></div></section>
+  </main>
+</div></div>
+<nav class="bnav">
+  <button class="on" data-p="dash" onclick="go('dash')"><i class="fa-solid fa-house"></i>Beranda</button>
+  <button data-p="riwayat" onclick="go('riwayat')"><i class="fa-solid fa-clock-rotate-left"></i>Riwayat</button>
+  <button data-p="statistik" onclick="go('statistik')"><i class="fa-solid fa-chart-column"></i>Statistik</button>
+  <button data-p="pengaturan" onclick="go('pengaturan')"><i class="fa-solid fa-gear"></i>Pengaturan</button>
+</nav>
+<div class="themes hidden" id="themes"><div class="thh"><i class="fa-solid fa-palette"></i> Pilih Tema <button onclick="togTheme()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="thg">
+    <button class="th" data-t="terang" onclick="setTheme('terang')"><div class="pv" style="background:linear-gradient(160deg,#C9E3F7,#D6EFD9);color:#1E8A3C"><i class="fa-solid fa-recycle"></i></div>Terang (Default)</button>
+    <button class="th" data-t="hijau" onclick="setTheme('hijau')"><div class="pv" style="background:linear-gradient(160deg,#B7DCAD,#DAF0D0);color:#2E7D32"><i class="fa-solid fa-leaf"></i></div>Hijau Alami</button>
+    <button class="th" data-t="gelap" onclick="setTheme('gelap')"><div class="pv" style="background:linear-gradient(160deg,#161B19,#2A3330);color:#cfd8ff"><i class="fa-solid fa-moon"></i></div>Gelap</button>
+    <button class="th" data-t="ungu" onclick="setTheme('ungu')"><div class="pv" style="background:linear-gradient(160deg,#D8CBF7,#B9A6F0);color:#6A4BD1"><i class="fa-solid fa-mountain"></i></div>Ungu Modern</button>
+  </div></div>
+<div class="toast hidden" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.1/dist/ort.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const MODEL_URL='https://huggingface.co/sengtha/iany-waste-v1/resolve/main/model.onnx';
+const LABELS=['can','glass','organic','other','paper','plastic_bottle','plastic_other'];
+const NAMA={can:'Kaleng',glass:'Kaca',organic:'Sampah organik',other:'Tidak dikenali',paper:'Kertas',plastic_bottle:'Botol plastik',plastic_other:'Plastik'};
+const S={sess:null,stream:null,cam:false,writer:null,mode:'wifi',auto:true,last:'',streak:0,lock:0,thr:.8,need:6,t:'terang',n:{organik:0,anorganik:0},cls:{},total:0};
+const kind=l=>l==='organic'?'organik':l==='other'?null:'anorganik';
+const SCAN_KEY='resik-scan-data';
+let camToken=localStorage.getItem('resik-cam-token')||'',sending=false,pend=null,declined=false,lastOk=null;
+async function camLogin(){if(declined)return false;const email=prompt('Email akun RESIK (Dinas/Petugas) untuk mengirim hasil scan ke server:');if(!email){declined=true;return false}const password=prompt('Password:');if(!password){declined=true;return false}try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const d=await r.json();if(!r.ok)throw Error(d.error);if(d.user.role==='warga')throw Error('Akun warga tidak boleh mengirim data scan.');camToken=d.token;localStorage.setItem('resik-cam-token',camToken);return true}catch(e){alert(e.message);return false}}
+async function postScan(p){try{return(await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+camToken},body:JSON.stringify(p)})).status}catch(e){return 0}}
+async function sendScan(p){if(sending){pend=p;return}sending=true;try{let r=await postScan(p);if(r===401&&await camLogin())r=await postScan(p);const ok=r===200;if(ok!==lastOk){lastOk=ok;log(ok?'Hasil scan terkirim ke server RESIK':'Hasil scan belum terkirim ke server (cek koneksi/login)',ok?'ok':'err')}}finally{sending=false;if(pend){const x=pend;pend=null;sendScan(x)}}}
+function publishScans(){
+  const total=S.n.organik+S.n.anorganik;
+  const payload={source:'RESIK webcam',total,organik:S.n.organik,anorganik:S.n.anorganik,
+    persenOrganik:total?+(S.n.organik/total*100).toFixed(1):0,
+    persenAnorganik:total?+(S.n.anorganik/total*100).toFixed(1):0,
+    classes:S.cls,updatedAt:new Date().toISOString()};
+  try{localStorage.setItem(SCAN_KEY,JSON.stringify(payload));}catch(e){}sendScan(payload);
+  renderScans();
+}
+function renderScans(){
+  const total=S.n.organik+S.n.anorganik,po=total?S.n.organik/total*100:0,pa=total?S.n.anorganik/total*100:0;
+  $('scan-total').textContent=total+' sampah';
+  $('c-organik').textContent=S.n.organik;$('c-anorganik').textContent=S.n.anorganik;
+  $('p-organik').textContent=po.toFixed(1)+'%';$('p-anorganik').textContent=pa.toFixed(1)+'%';
+  $('mb-organik').style.width=po+'%';$('mb-anorganik').style.width=pa+'%';
+}
+const host=()=>$('host').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
+const cv=document.createElement('canvas');cv.width=cv.height=224;
+const cx=cv.getContext('2d',{willReadFrequently:true});
+
+function save(){try{localStorage.setItem('resik-cam',JSON.stringify({mode:S.mode,host:$('host').value,thr:$('thr').value,need:$('need').value,t:S.t}))}catch(e){}}
+function log(t,c){const li=document.createElement('li');li.className=c||'';li.innerHTML='<span></span><time>'+new Date().toLocaleTimeString('id-ID')+'</time>';li.firstChild.textContent=t;$('log').prepend(li);while($('log').children.length>30)$('log').lastChild.remove()}
+function toast(t,bad){const e=$('toast');e.textContent=t;e.className='toast'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),3200)}
+function step(n,ok,t,err){
+  const e=$('s'+n);e.classList.toggle('done',!!ok);e.querySelector('.ck').className='ck fa-'+(ok?'solid':'regular')+' fa-circle-check';
+  const s=$('s'+n+'t');s.textContent=t;s.className=err?'err':'';
+  if(n===3){$('cs').textContent=t;$('conn').classList.toggle('off',!ok);$('ctxt').textContent=ok?'Terhubung ke ESP32':'ESP32 belum terhubung'}
+}
+function go(p){document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id==='pg-'+p));document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('on',e.dataset.p===p));if(p==='statistik')stats();scrollTo(0,0)}
+function setTheme(t){S.t=t;document.documentElement.dataset.theme=t;document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.t===t));save()}
+function togTheme(){$('themes').classList.toggle('hidden')}
+function setMode(m){S.mode=m;$('m-wifi').classList.toggle('on',m==='wifi');$('m-serial').classList.toggle('on',m==='serial');$('hostWrap').classList.toggle('hidden',m==='serial');save()}
+function setOpts(){S.thr=$('thr').value/100;S.need=+$('need').value;$('thrV').textContent=$('thr').value;$('needV').textContent=$('need').value;save()}
+function tick(){const d=new Date(),h=d.getHours();$('dt').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'})+' • '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');$('sun').className='fa-solid '+(h>=6&&h<18?'fa-sun':'fa-moon')}
+function stats(){
+  $('st-o').textContent=S.n.organik;$('st-a').textContent=S.n.anorganik;$('st-total').textContent=S.n.organik+S.n.anorganik;
+  const k=['organic','plastic_bottle','plastic_other','can','glass','paper'],m=Math.max(1,...k.map(x=>S.cls[x]||0));
+  $('stl').innerHTML=k.map(x=>'<div class="sr"><span>'+NAMA[x]+'</span><div class="mt"><i style="width:'+(S.cls[x]||0)/m*100+'%"></i></div><b>'+(S.cls[x]||0)+'</b></div>').join('');
+}
+
+async function startCam(id){
+  try{if(S.stream)S.stream.getTracks().forEach(t=>t.stop());
+    const vc={width:640,height:480};if(id)vc.deviceId={exact:id};
+    S.stream=await navigator.mediaDevices.getUserMedia({video:vc});
+    const v=$('v');v.srcObject=S.stream;await v.play();$('cam').classList.add('live');
+    $('camBtn').disabled=true;$('camBtn').innerHTML='<i class="fa-solid fa-circle-check"></i> Kamera Aktif';
+    const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    if(ds.length>1){const s=$('camSel');s.innerHTML='';ds.forEach((d,i)=>s.add(new Option(d.label||'Kamera '+(i+1),d.deviceId)));s.value=S.stream.getVideoTracks()[0].getSettings().deviceId||s.value;s.classList.add('multi')}
+    $('vt').textContent='Menunggu sampah';$('vp').textContent=S.sess?'Letakkan satu sampah di dalam bingkai':'Menunggu model AI';
+    $('vic').className='fa-solid fa-eye';
+    const first=!S.cam;S.cam=true;step(1,1,'Aktif');log('Webcam aktif','ok');if(first)loop();
+  }catch(e){$('emptyT').textContent='Kamera gagal dibuka';step(1,0,'Gagal: '+e.message,1);toast('Kamera gagal: '+e.message,1);log('Webcam gagal: '+e.message,'bad')}
+}
+async function loadModel(buf){
+  try{ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.1/dist/';ort.env.wasm.numThreads=1;
+    S.sess=null;step(2,0,'Memuat model (9 MB)…');
+    S.sess=await ort.InferenceSession.create(buf||MODEL_URL,{executionProviders:['wasm']});
+    step(2,1,'Siap dipakai');log('Model AI siap','ok');
+    if(S.cam)$('vp').textContent='Letakkan satu sampah di dalam bingkai';
+  }catch(e){step(2,0,'Gagal dimuat. Cek internet atau pilih file .onnx di Pengaturan.',1);log('Model gagal dimuat','bad')}
+}
+async function pickModel(i){const f=i.files[0];if(f)loadModel(new Uint8Array(await f.arrayBuffer()))}
+
+function input(){
+  const v=$('v'),r=$('cam').getBoundingClientRect(),ca=r.width/r.height,va=v.videoWidth/v.videoHeight;
+  const w=ca>va?v.videoWidth:v.videoHeight*ca,h=ca>va?v.videoWidth/ca:v.videoHeight,s=Math.min(w,h);
+  cx.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,224,224);
+  const d=cx.getImageData(0,0,224,224).data,f=new Float32Array(224*224*3);
+  for(let i=0,j=0;i<d.length;i+=4){f[j++]=d[i]/127.5-1;f[j++]=d[i+1]/127.5-1;f[j++]=d[i+2]/127.5-1}
+  return new ort.Tensor('float32',f,[1,224,224,3]);
+}
+async function loop(){
+  try{if(S.sess&&$('v').videoWidth){
+    const o=await S.sess.run({[S.sess.inputNames[0]]:input()});let p=Array.from(o[S.sess.outputNames[0]].data);
+    if(p.some(x=>x<0)||Math.abs(p.reduce((a,b)=>a+b,0)-1)>.02){const m=Math.max(...p),e=p.map(x=>Math.exp(x-m)),s=e.reduce((a,b)=>a+b,0);p=e.map(x=>x/s)}
+    const i=p.indexOf(Math.max(...p)),l=LABELS[i],k=kind(l);
+    show(p,l,k,p[i]);decide(k,p[i],l);
+  }}catch(e){}
+  setTimeout(loop,120);
+}
+function show(p,l,k,c){
+  const ok=k&&c>=S.thr,pct=Math.round(c*100);
+  $('vd').className='vd '+(ok?k:'');$('cam').className='card hero live '+(ok?k:'');
+  $('vic').className='fa-solid '+(ok?(k==='organik'?'fa-leaf':'fa-recycle'):'fa-eye');
+  $('vt').textContent=ok?k.toUpperCase():'Menunggu sampah';
+  $('vp').textContent=ok?NAMA[l]+' · '+pct+'%':'Terbaca: '+NAMA[l]+' '+pct+'% (di bawah batas)';
+}
+function decide(k,p,l){
+  const now=Date.now();
+  if(!S.auto||!k||p<S.thr||now<S.lock){S.streak=0;S.last='';$('bar').style.width='0';return}
+  if(k===S.last)S.streak++;else{S.last=k;S.streak=1}
+  $('bar').style.width=Math.min(100,S.streak/S.need*100)+'%';
+  if(S.streak>=S.need){S.streak=0;S.last='';S.lock=now+7000;$('bar').style.width='0';recordScan(k,l,p);send('tong',0,l)}
+}
+function recordScan(k,l,p){
+  S.n[k]=(S.n[k]||0)+1;S.cls[l]=(S.cls[l]||0)+1;
+  publishScans();stats();
+  log('Hasil scan: '+(k==='organik'?'Organik':'Anorganik')+' · '+NAMA[l]+' ('+Math.round(p*100)+'%)','ok');
+}
+function doorOpen(){
+  const e=$('d-tong'),t=e.querySelector('span');let s=5;e.classList.add('open');t.textContent='Terbuka '+s+' dtk';clearInterval(e._i);
+  e._i=setInterval(()=>{s--;if(s<=0){clearInterval(e._i);e.classList.remove('open');t.textContent='Tertutup'}else t.textContent='Terbuka '+s+' dtk'},1000);
+}
+async function send(k,manual,l){
+  try{
+    if(S.mode==='serial'){if(!S.writer)throw Error('USB belum terhubung')
+      await S.writer.write(new TextEncoder().encode('OPEN\\n'))}
+    else{if(!host())throw Error('isi IP ESP32 di Pengaturan');await fetch('http://'+host()+'/open?type=tong',{mode:'no-cors',cache:'no-store'})}
+    doorOpen();
+    const m=manual?'Tes servo tong: pintu dibuka':'Sampah terdeteksi · pintu tong dibuka';log(m,'ok');toast(m);
+  }catch(e){log('Kirim gagal: '+e.message,'bad');toast('Kirim gagal: '+e.message,1)}
+}
+async function connect(){
+  save();
+  if(S.mode==='serial'){
+    if(!navigator.serial){step(3,0,'USB Serial butuh Chrome atau Edge.',1);return}
+    try{const p=await navigator.serial.requestPort();await p.open({baudRate:115200});S.writer=p.writable.getWriter();step(3,1,'Terhubung lewat USB');log('USB terhubung','ok')}
+    catch(e){step(3,0,'USB gagal: '+e.message,1);log('USB gagal','bad')}
+    return;
+  }
+  if(!host()){toast('Isi alamat IP ESP32 dulu',1);go('pengaturan');return}
+  step(3,0,'Menghubungkan…');
+  try{const r=await fetch('http://'+host()+'/status',{cache:'no-store'});const d=await r.json();step(3,1,'Terhubung lewat Wi-Fi ('+d.ip+')');log('ESP32 terhubung','ok')}
+  catch(e){step(3,0,'Tidak terjangkau. Cek IP dan pastikan Wi-Fi yang sama.',1);log('ESP32 tidak terjangkau','bad')}
+}
+
+
+try{const c=JSON.parse(localStorage.getItem('resik-cam')||'{}');
+  if(c.host)$('host').value=c.host;if(c.thr)$('thr').value=c.thr;if(c.need)$('need').value=c.need;S.mode=c.mode||'wifi';S.t=c.t||'terang';
+  const saved=JSON.parse(localStorage.getItem(SCAN_KEY)||'null');if(saved){S.n.organik=+saved.organik||0;S.n.anorganik=+saved.anorganik||0;S.cls=saved.classes||{}}
+}catch(e){}
+setMode(S.mode);setOpts();setTheme(S.t);renderScans();tick();setInterval(tick,20000);loadModel();
+</script></body></html>

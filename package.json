@@ -1,0 +1,9 @@
+{
+  "name": "resik-server",
+  "version": "1.0.0",
+  "description": "RESIK Smart Waste Management - server terpusat (akun, data bersama, realtime)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
