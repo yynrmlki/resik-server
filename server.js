@@ -128,6 +128,27 @@ function tooMany(ip, max = 10) {
 }
 const noteAttempt = (ip) => attempts.set(ip, [...(attempts.get(ip) || []), Date.now()]);
 
+/* ---------- Rute jalan (proxy ke OSRM, dipanggil dari server supaya tidak kena CORS di browser) ---------- */
+const routeCache = new Map(); // "lat1,lng1,lat2,lng2" -> {t,data}
+const ROUTE_CACHE_MS = 5 * 60 * 1000;
+async function fetchOsrmRoute(lat1, lng1, lat2, lng2) {
+  const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${lng1},${lat1};${lng2},${lat2}?overview=full&geometries=geojson`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const r = await fetch(osrmUrl, { signal: ctrl.signal, headers: { 'User-Agent': 'RESIK-SmartWasteManagement/1.0 (+https://github.com/yynrmlki/resik-server)' } });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (j.code !== 'Ok' || !j.routes || !j.routes[0]) return null;
+    const rt = j.routes[0];
+    return { coords: rt.geometry.coordinates.map((c) => [c[1], c[0]]), distanceM: rt.distance, durationS: rt.duration };
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* ---------- Realtime (SSE) ---------- */
 const clients = new Set(); // {res, user, cid}
 function broadcast(event, data, { except, only } = {}) {
@@ -296,6 +317,21 @@ async function api(req, res, url) {
       locations: user.role === 'dinas' ? freshLocations() : [],
       serverTime: Date.now()
     });
+  }
+
+  if (route === 'GET /api/route') { // rute jalan (petugas -> Smart Bin), di-proxy lewat server supaya tidak kena CORS
+    const lat1 = +url.searchParams.get('lat1'), lng1 = +url.searchParams.get('lng1');
+    const lat2 = +url.searchParams.get('lat2'), lng2 = +url.searchParams.get('lng2');
+    const valid = [lat1, lng1, lat2, lng2].every(isFinite) && Math.abs(lat1) <= 90 && Math.abs(lat2) <= 90 && Math.abs(lng1) <= 180 && Math.abs(lng2) <= 180;
+    if (!valid) return send(res, 400, { error: 'Koordinat tidak valid.' });
+    const key = [lat1, lng1, lat2, lng2].map((v) => v.toFixed(4)).join(',');
+    const now = Date.now();
+    const cached = routeCache.get(key);
+    if (cached && now - cached.t < ROUTE_CACHE_MS) return send(res, 200, cached.data);
+    const data = await fetchOsrmRoute(lat1, lng1, lat2, lng2);
+    if (!data) return send(res, 502, { error: 'Layanan rute sedang tidak tersedia, pakai garis lurus sementara.' });
+    routeCache.set(key, { t: now, data });
+    return send(res, 200, data);
   }
 
   if (route === 'GET /api/stream') { // SSE

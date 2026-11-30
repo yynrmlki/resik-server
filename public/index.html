@@ -2149,16 +2149,44 @@ function slideInit(el){let k=el.querySelector('.pt-knob'),max=0,x0=0,drag=false,
 function navTarget(){return state.tasks.find(x=>x.assignee===state.user.name&&!['Selesai','Terkendala'].includes(x.status))}
 function hav(a,b){let r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 function navPage(){let t=navTarget(),b=t&&state.bins.find(x=>x.id===t.binId),pos=state.petPos||[-7.6448,112.9058],km=b?hav(pos,[b.lat,b.lng]):0,min=Math.max(1,Math.round(km/20*60)),eta=new Date(Date.now()+min*60000).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),i=t?Math.max(0,TFLOW.indexOf(t.status)):0,dist=km<1?Math.round(km*1000)+' m':km.toFixed(2)+' km';
-  return `<div class="pt-nav"><div id="navmap"></div><div class="pt-banner"><i class="fa-solid fa-location-arrow"></i><div><b>${b?dist:'-'}</b><small>${t?esc(TACT[t.status]||t.status):'Tidak ada tugas'}</small></div></div>
+  return `<div class="pt-nav"><div id="navmap"></div><div class="pt-banner"><i class="fa-solid fa-location-arrow"></i><div><b id="navDist">${b?dist:'-'}</b><small>${t?esc(TACT[t.status]||t.status):'Tidak ada tugas'}</small></div></div>
   <button type="button" class="pt-float" onclick="navGPS()"><i class="fa-solid fa-location-crosshairs"></i> Aktifkan GPS</button>
-  <div class="pt-sheet">${t?`<div class="pt-meta"><span>${dist}</span><span>${min} mnt</span><span>${eta}</span></div><div class="pt-bar"><i style="width:${Math.round(i/5*100)}%"></i></div><b class="pt-dest">${esc(t.location)}</b><div class="pt-acts"><button type="button" class="pt-dark" onclick="taskUpdate('${t.id}','Terkendala')">Laporkan kendala</button><button type="button" class="pt-round" aria-label="Detail tugas" onclick="taskDetail('${t.id}')"><i class="fa-solid fa-list-check"></i></button></div>`:`<b>Belum ada tugas aktif</b><div class="sub" style="margin-top:4px">Tugas baru dari Dinas akan muncul di sini.</div>`}</div></div>`}
+  <div class="pt-sheet">${t?`<div class="pt-meta"><span id="navMetaDist">${dist}</span><span id="navMetaMin">${min} mnt</span><span id="navMetaEta">${eta}</span></div><div class="pt-bar"><i style="width:${Math.round(i/5*100)}%"></i></div><b class="pt-dest">${esc(t.location)}</b><div class="pt-acts"><button type="button" class="pt-dark" onclick="taskUpdate('${t.id}','Terkendala')">Laporkan kendala</button><button type="button" class="pt-round" aria-label="Detail tugas" onclick="taskDetail('${t.id}')"><i class="fa-solid fa-list-check"></i></button></div>`:`<b>Belum ada tugas aktif</b><div class="sub" style="margin-top:4px">Tugas baru dari Dinas akan muncul di sini.</div>`}</div></div>`}
 function navGPS(){if(!navigator.geolocation){notify('Browser tidak mendukung GPS.');return}navigator.geolocation.getCurrentPosition(p=>{state.petPos=[p.coords.latitude,p.coords.longitude];Sync.api('POST','/location',{lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}).catch(()=>{});navigate('map');notify('Lokasi diperbarui dan dikirim ke Dinas.')},()=>notify('Izin lokasi ditolak atau lokasi tidak tersedia.'),{enableHighAccuracy:true,timeout:10000})}
 function initNavMap(){let el=document.getElementById('navmap');if(!el||!window.L)return;let t=navTarget(),pos=state.petPos||[-7.6448,112.9058],b=t&&state.bins.find(x=>x.id===t.binId);
   state.map=L.map(el,{zoomControl:false}).setView(pos,16);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(state.map);
   state.bins.forEach(x=>{L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],html:`<div class="pt-pin${b&&x.id===b.id?' on':''}"><i class="fa-solid fa-trash-can"></i></div>`})}).addTo(state.map).bindPopup(`<b>${esc(x.id)} · ${esc(x.name)}</b><br>${x.volume}% · ${x.weight} kg`)});
   L.marker(pos,{icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:'<div class="pt-me"></div>'})}).addTo(state.map);
-  if(b){let ln=L.polyline([pos,[b.lat,b.lng]],{color:'#1EB689',weight:5,opacity:.9}).addTo(state.map);state.map.fitBounds(ln.getBounds(),{padding:[80,80],maxZoom:17})}
+  if(b){let dest=[b.lat,b.lng],placeholder=L.polyline([pos,dest],{color:'#9aa5b1',weight:3,opacity:.6,dashArray:'1,9',lineCap:'round'}).addTo(state.map);
+    state.map.fitBounds(placeholder.getBounds(),{padding:[80,80],maxZoom:17});
+    drawRoadRoute(pos,dest,placeholder)}
   setTimeout(()=>state.map.invalidateSize(),100)}
+async function fetchRoadRoute(pos,dest){try{
+    let path=`/route?lat1=${pos[0]}&lng1=${pos[1]}&lat2=${dest[0]}&lng2=${dest[1]}`;
+    let r=await Sync.api('GET',path);
+    if(!r||!r.coords||!r.coords.length)return null;
+    return r
+  }catch(e){return null}}
+async function drawRoadRoute(pos,dest,placeholder){
+  let key=pos[0].toFixed(4)+','+pos[1].toFixed(4)+'>'+dest[0].toFixed(4)+','+dest[1].toFixed(4);
+  if(state._routeKey===key&&state._routeLine)return;
+  let route=await fetchRoadRoute(pos,dest);
+  if(!document.getElementById('navmap')||!state.map)return;
+  if(!route)return;
+  if(placeholder&&state.map.hasLayer(placeholder))state.map.removeLayer(placeholder);
+  if(state._routeOutline&&state.map.hasLayer(state._routeOutline))state.map.removeLayer(state._routeOutline);
+  if(state._routeCasing&&state.map.hasLayer(state._routeCasing))state.map.removeLayer(state._routeCasing);
+  if(state._routeLine&&state.map.hasLayer(state._routeLine))state.map.removeLayer(state._routeLine);
+  state._routeOutline=L.polyline(route.coords,{color:'#ffffff',weight:11,opacity:1,lineCap:'round',lineJoin:'round'}).addTo(state.map);
+  state._routeCasing=L.polyline(route.coords,{color:'#2a63c9',weight:8,opacity:1,lineCap:'round',lineJoin:'round'}).addTo(state.map);
+  state._routeLine=L.polyline(route.coords,{color:'#4285F4',weight:6,opacity:1,lineCap:'round',lineJoin:'round'}).addTo(state.map);
+  state._routeKey=key;
+  state.map.fitBounds(state._routeLine.getBounds(),{padding:[80,80],maxZoom:17});
+  let km=route.distanceM/1000,min=Math.max(1,Math.round(route.durationS/60)),
+    dist=km<1?Math.round(route.distanceM)+' m':km.toFixed(2)+' km',
+    eta=new Date(Date.now()+min*60000).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),
+    bEl=document.getElementById('navDist'),mdEl=document.getElementById('navMetaDist'),mmEl=document.getElementById('navMetaMin'),meEl=document.getElementById('navMetaEta');
+  if(bEl)bEl.textContent=dist;if(mdEl)mdEl.textContent=dist;if(mmEl)mmEl.textContent=min+' mnt';if(meEl)meEl.textContent=eta}
 function mapPage(){return `${head(state.user.role==='warga'?'Peta Smart Bin':'Peta & Live Tracking',state.user.role==='warga'?'Lihat titik Smart Bin dan kondisi kapasitas publik.':'Lokasi Smart Bin, status perangkat, dan posisi petugas saat tugas aktif.',state.user.role==='petugas'?'<button class="btn primary" onclick="toggleGPS()"><i class="fa-solid fa-location-crosshairs"></i> Aktifkan GPS</button>':'')}<div class="notice">Peta menggunakan OpenStreetMap. Posisi petugas tampil real-time dari GPS perangkat petugas selama tugas aktif dan hanya terlihat oleh Dinas.</div><section class="panel"><div class="panel-head"><div><h3>Peta kawasan</h3><p>Klik marker untuk melihat detail titik</p></div><button class="btn light" onclick="centerMap()">Pusatkan peta</button></div><div id="map" style="height:530px"></div><div class="map-legend"><span><i class="legend-dot" style="background:#1EB689"></i>Normal</span><span><i class="legend-dot" style="background:#E49324"></i>Hampir penuh</span><span><i class="legend-dot" style="background:#E24C5C"></i>Penuh</span><span><i class="legend-dot" style="background:#9aa5b1"></i>Offline</span><span><i class="legend-dot" style="background:#2B92D4"></i>Petugas (simulasi)</span></div></section>`}
 
 function taskList(rows,mode){if(!rows.length)return'<div class="empty">Belum ada tugas pengangkutan.</div>';return rows.map(t=>`<div class="task-card"><div class="task-top"><div><h4>${t.id} · ${t.binName}</h4><p>${t.location} · Petugas: ${t.assignee}</p></div><span class="tag ${t.status==='Selesai'?'normal':t.status==='Terkendala'||t.priority==='Tinggi'?'critical':'warning'}">${t.status}</span></div><p>Prioritas ${t.priority} · Dibuat ${t.created}${t.note?' · Catatan: '+esc(t.note):''}</p><div class="task-actions">${mode==='dinas'?`<button class="btn light" onclick="editTask('${t.id}')">Ubah tugas</button><button class="btn danger" onclick="deleteTask('${t.id}')">Hapus</button>`:`${taskNextButtons(t)}`}</div></div>`).join('')}
