@@ -179,6 +179,12 @@ function canWrite(user, coll, op, item) {
   if (user.role === 'dinas') return true;
   if (user.role === 'petugas') {
     if (coll === 'tasks') return op === 'upsert' && item && item.assignee === user.name;
+    if (coll === 'reports') { // petugas hanya boleh ubah laporan yang ditugaskan kepadanya (mis. status), bukan menugaskan diri sendiri / orang lain
+      if (op !== 'upsert' || !item) return false;
+      const old = db.store.reports.find((r) => r.id === item.id);
+      if (!old) return false; // petugas tidak boleh membuat laporan baru
+      return old.assignee === user.name && item.assignee === old.assignee && item.reporter === old.reporter;
+    }
     if (coll === 'bins') return op === 'upsert';
     if (coll === 'notifications') return true;
     return false;
